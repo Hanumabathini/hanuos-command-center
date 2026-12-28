@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>HanuOS v1.0 — Command Center</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, Inter, sans-serif; background: #060f14; color: #e2edf2; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { height: 52px; background: #07131a; border-bottom: 1px solid #183242; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .badge { font-family: monospace; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(45,212,191,0.15); color: #5eead4; border: 1px solid rgba(45,212,191,0.35); }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; }
+    .tab-btn { background: #0d1e28; color: #b6ccd8; border: 1px solid #1b3848; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .tab-btn.active { background: #2dd4bf; color: #041319; border-color: #2dd4bf; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+    .actions { display: flex; gap: 6px; }
+    .btn { background: #102430; color: #d5e6ef; border: 1px solid #1f3f52; padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn:hover { border-color: #2dd4bf; color: #fff; }
+    .btn-mint { background: rgba(117,201,160,0.18); color: #75c9a0; border-color: rgba(117,201,160,0.45); }
+    .workspace { flex: 1; display: flex; min-height: 0; }
+    .panes { flex: 1; display: flex; min-width: 0; background: #040a0e; }
+    .pane { flex: 1; display: none; flex-direction: column; min-width: 0; border-right: 1px solid #17303e; }
+    .pane.visible { display: flex; }
+    .pane-bar { height: 36px; background: #091720; border-bottom: 1px solid #152d3b; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 8px; font-size: 12px; }
+    .pane-role { color: #5eead4; font-weight: 600; font-size: 11px; }
+    webview { flex: 1; width: 100%; height: 100%; background: #fff; }
+    aside.brain { width: 340px; background: #08151d; border-left: 1px solid #183242; display: flex; flex-direction: column; overflow: hidden; }
+    aside.brain.hidden { display: none; }
+    .brain-head { padding: 12px 14px; border-bottom: 1px solid #162e3c; display: flex; justify-content: space-between; align-items: center; }
+    .brain-body { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #0d1f2a; border: 1px solid #1b3848; border-radius: 10px; padding: 10px; font-size: 12px; }
+    .card h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #5eead4; margin-bottom: 6px; }
+    .fact { padding: 7px 0; border-top: 1px solid #152d3b; line-height: 1.45; color: #d6e4ec; }
+    .fact:first-of-type { border-top: none; }
+    .fact strong { color: #75c9a0; font-family: monospace; font-size: 11px; }
+    .text-in { width: 100%; background: #061016; border: 1px solid #1b3848; color: #fff; border-radius: 8px; padding: 7px 9px; font-size: 12px; margin-bottom: 6px; }
+    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #0f2531; border: 1px solid #2dd4bf; color: #fff; padding: 8px 16px; border-radius: 10px; font-size: 12px; display: none; z-index: 99; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span>HanuOS</span><span class="badge">COMMAND CENTER v1.0</span></div>
+    <div class="tabs" id="modelTabs"></div>
+    <div class="actions">
+      <button class="btn" id="splitBtn">Split View: OFF</button>
+      <button class="btn btn-mint" id="copyContextBtn">Copy Role + Ledger Prompt</button>
+      <button class="btn" id="toggleBrainBtn">Shared Brain</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <div class="panes" id="panesContainer"></div>
+    <aside class="brain" id="brainDrawer">
+      <div class="brain-head"><strong style="font-size:13px;">Local Shared Brain</strong><button class="btn" id="openFolderBtn" style="padding:4px 8px;font-size:11px;">Open Folder</button></div>
+      <div class="brain-body">
+        <div class="card"><h4>Locked Ledger (Read-Only for AI)</h4><div id="ledgerList"></div></div>
+        <div class="card">
+          <h4>Promote New Verified Fact</h4>
+          <input class="text-in" id="newFactCat" placeholder="Category (e.g. Pricing, Rules)" />
+          <textarea class="text-in" id="newFactText" rows="2" placeholder="Verified fact from primary source..."></textarea>
+          <button class="btn btn-mint" id="promoteFactBtn" style="width:100%;">Lock to source_of_truth.json</button>
+        </div>
+        <div class="card">
+          <h4>Working Memory Scratchpad</h4>
+          <textarea class="text-in" id="newWmText" rows="2" placeholder="Drop model output or note..."></textarea>
+          <button class="btn" id="addWmBtn" style="width:100%;margin-bottom:8px;">Save to Working Memory</button>
+          <div id="wmList"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const MODELS = [
+      { id: 'gemini',  name: 'Gemini Pro',   role: 'Chief Orchestrator & Multimodal Studio', url: 'https://gemini.google.com/app', partition: 'persist:gemini' },
+      { id: 'claude',  name: 'Claude Pro',   role: 'Quality Gate, Copywriter & Architect',   url: 'https://claude.ai',             partition: 'persist:claude' },
+      { id: 'chatgpt', name: 'ChatGPT Plus', role: 'Business Manager & Data Analyst',        url: 'https://chatgpt.com',           partition: 'persist:chatgpt' },
+      { id: 'grok',    name: 'Grok Ultra',   role: 'Real-Time Trend Scout & FinTwit Radar',  url: 'https://grok.com',              partition: 'persist:grok' },
+      { id: 'muse',    name: 'Muse',         role: 'Automation Engine & Social Distribution', url: 'https://www.google.com',       partition: 'persist:muse' }
+    ];
+    let activePrimary = 'gemini', activeSecondary = 'claude', splitMode = false, brainData = { ledger: { facts: [] }, workingMemory: [] };
+    function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 2600); }
+    function initPanes() {
+      const tabs = document.getElementById('modelTabs'), panes = document.getElementById('panesContainer');
+      MODELS.forEach(m => {
+        const b = document.createElement('button');
+        b.className = 'tab-btn'; b.dataset.id = m.id;
+        b.innerHTML = `<span class="dot"></span><span>${m.name}</span>`;
+        b.onclick = () => { if (splitMode && m.id !== activePrimary) { activeSecondary = activePrimary; activePrimary = m.id; } else { activePrimary = m.id; } updateLayout(); };
+        tabs.appendChild(b);
+        const p = document.createElement('div');
+        p.className = 'pane'; p.id = 'pane-' + m.id;
+        p.innerHTML = `<div class="pane-bar"><div><strong>${m.name}</strong> · <span class="pane-role">${m.role}</span></div><button class="btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('wv-${m.id}').reload()">Reload</button></div><webview id="wv-${m.id}" src="${m.url}" partition="${m.partition}" allowpopups></webview>`;
+        panes.appendChild(p);
+      });
+      updateLayout();
+    }
+    function updateLayout() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.id === activePrimary || (splitMode && b.dataset.id === activeSecondary)));
+      document.querySelectorAll('.pane').forEach(p => { const id = p.id.replace('pane-', ''); p.classList.toggle('visible', id === activePrimary || (splitMode && id === activeSecondary)); });
+    }
+    function renderBrain() {
+      document.getElementById('ledgerList').innerHTML = (brainData.ledger.facts || []).map(f => `<div class="fact"><strong>${f.id} (${f.category})</strong><br/>${f.fact}</div>`).join('');
+      document.getElementById('wmList').innerHTML = (brainData.workingMemory || []).slice(0, 10).map(w => `<div class="fact"><strong>${w.id}</strong><br/>${w.note}</div>`).join('') || '<div class="fact">Empty.</div>';
+    }
+    document.getElementById('splitBtn').onclick = () => { splitMode = !splitMode; document.getElementById('splitBtn').textContent = `Split View: ${splitMode ? 'ON' : 'OFF'}`; updateLayout(); };
+    document.getElementById('toggleBrainBtn').onclick = () => document.getElementById('brainDrawer').classList.toggle('hidden');
+    document.getElementById('openFolderBtn').onclick = () => window.hanuBrain.openFolder();
+    document.getElementById('copyContextBtn').onclick = () => {
+      const m = MODELS.find(x => x.id === activePrimary);
+      const facts = (brainData.ledger.facts || []).map(f => `- [${f.id}] ${f.fact}`).join('\n');
+      navigator.clipboard.writeText(`HANUOS CONTEXT PACK\nSeat: ${m.name} (${m.role})\nRule Zero: Use ONLY verified facts below. Mark missing facts [VERIFY].\n\nLOCKED LEDGER:\n${facts}\n\nTASK:\n`).then(() => toast(`Copied ${m.name} role + Locked Ledger prompt`));
+    };
+    document.getElementById('promoteFactBtn').onclick = async () => {
+      const cat = document.getElementById('newFactCat').value.trim() || 'General', fact = document.getElementById('newFactText').value.trim();
+      if (!fact) return;
+      const id = 'PFM-' + String((brainData.ledger.facts || []).length + 1).padStart(3, '0');
+      brainData.ledger = await window.hanuBrain.promoteFact({ id, category: cat, fact, checked: new Date().toISOString().slice(0, 10), owner: 'Hanuma' });
+      document.getElementById('newFactCat').value = ''; document.getElementById('newFactText').value = '';
+      renderBrain(); toast(`Locked ${id}`);
+    };
+    document.getElementById('addWmBtn').onclick = async () => {
+      const note = document.getElementById('newWmText').value.trim(); if (!note) return;
+      const id = 'WM-' + String((brainData.workingMemory || []).length + 101);
+      brainData.workingMemory = await window.hanuBrain.addWorkingMemory({ id, source: 'Hanuma', note, time: new Date().toISOString() });
+      document.getElementById('newWmText').value = ''; renderBrain(); toast(`Saved ${id}`);
+    };
+    initPanes();
+    window.hanuBrain.read().then(d => { brainData = d; renderBrain(); });
+  </script>
+</body>
+</html>
