@@ -1,0 +1,12 @@
+{
+  "schema": "hanuos.source_of_truth.v1",
+  "updated": "2026-12-27",
+  "owner": "Hanuma",
+  "facts": [
+    {"id": "PFM-001", "category": "Brand", "fact": "PropFirmMint universal discount code is MINT; primary URL is propfirmmint.com.", "checked": "2026-12-27", "owner": "Hanuma"},
+    {"id": "PFM-002", "category": "Design", "fact": "Live palette: Hero Mint #75C9A0, Pale Mint #DBEBE2, Off-White #EFF2EE, Rust Alert #A8350F, Black #000000 + pastel collector tickets.", "checked": "2026-12-27", "owner": "Hanuma"},
+    {"id": "PFM-003", "category": "Compliance", "fact": "STRICT HOLD: Do not promote Prop Hub (prop-hub.pro) until 3-5 verified funded payouts and public Trustpilot reviews exist.", "checked": "2026-12-27", "owner": "Hanuma"},
+    {"id": "PFM-004", "category": "Channel Cap", "fact": "Playbook v3 caps active launch distribution at 4-5 Tier 1 channels: Instagram Reels, TikTok, YouTube Shorts, X, Facebook Reels.", "checked": "2026-12-27", "owner": "Hanuma"},
+    {"id": "PFM-005", "category": "QA Policy", "fact": "Every asset must pass 7-Layer QA including Compliance & Disclosure Check; zero [VERIFY] placeholders may ship.", "checked": "2026-12-27", "owner": "Hanuma"}
+  ]
+}
