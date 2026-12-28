@@ -2,15 +2,43 @@
 
 Local-first AI operating system for Hanuma.
 
-## What this is
+## Combined system
 
-- Electron desktop app with **five persistent browser panes** (ChatGPT, Claude, Gemini, Grok, Muse)
-- Shared Brain (local JSON that syncs to this GitHub repo)
-- Command Center UI with Unified Workspace, Chief Orchestrator, Quality & Approval, Failure & Recovery, and Execution views
-- Two-way data flow: models exchange information through the Brain without manual copy-paste
-- Draft-only by default — owner approval required before anything posts
+This repo is the **control layer**.  
+The content/output layer lives in the linked repo:
 
-## Quick start
+**PropFirmMint Social Command Center**  
+https://github.com/Hanumabathini/propfirmmint-social-command-center
+
+That repo holds daily manifests, images, Reels, and platform routing for PropFirmMint.  
+HanuOS reads from it and writes approved work back into the Shared Brain.
+
+## File-based model seats (no login required)
+
+Each model posts its data into a dedicated folder. Other models and the Command Center read from these files.
+
+```
+brain/
+├── locked_ledger/
+│   └── source_of_truth.json
+├── working_memory.json
+├── audit_log.json
+└── seats/
+    ├── gemini/latest.md
+    ├── claude/latest.md
+    ├── chatgpt/latest.md
+    ├── grok/latest.md
+    └── muse/latest.md
+```
+
+### Flow
+1. A model finishes research or a draft.
+2. Save the output into its `seats/<model>/latest.md`.
+3. The Command Center (or the next model) reads all seat files.
+4. Verified facts are promoted into the Locked Ledger.
+5. Approved content is queued against the PropFirmMint manifests.
+
+## Quick start (desktop)
 
 ```bash
 git clone https://github.com/Hanumabathini/hanuos-command-center.git
@@ -19,36 +47,15 @@ npm install
 npm start
 ```
 
-On first run the app creates the local Brain files and opens the five model seats in persistent partitions (your logins survive restarts).
+## GitHub Pages preview
 
-## Structure
+https://hanumabathini.github.io/hanuos-command-center/
 
-```
-hanuos-command-center/
-├── main.js              # Electron main process + Brain IPC
-├── preload.js           # Secure bridge to renderer
-├── index.html           # Command Center UI
-├── package.json
-├── brain/
-│   ├── locked_ledger/
-│   │   └── source_of_truth.json
-│   ├── working_memory.json
-│   └── audit_log.json
-└── README.md
-```
+Browser preview of the Command Center UI. Full seats run locally via the file-based Brain.
 
-## How models share data
+## Brand facts (from Locked Ledger)
 
-1. A model finishes work in its browser pane.
-2. The app extracts the result and writes it to the local Brain.
-3. The next model receives the relevant Brain slice injected into its context.
-4. Nothing leaves the system or posts until it passes Quality & Approval and you approve it.
-
-## Next steps
-
-- Point Brain path to `C:\Users\hanum\OneDrive\Desktop\BRAIN` if preferred
-- Add automatic extract/inject hand-off between seats
-- Connect real GitHub sync for the Brain folder
-- Add local Ollama/Qwen as a first-class seat
-
-Built for zero incremental API spend — uses only your existing cloud logins.
+- Promo code: **MINT**
+- Site: **propfirmmint.com**
+- Channel cap: 4–5 Tier 1 platforms at a time
+- Strict hold on Prop Hub until verified payouts exist
