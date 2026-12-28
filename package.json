@@ -1,0 +1,12 @@
+{
+  "name": "hanuos-command-center",
+  "version": "1.0.0",
+  "description": "HanuOS Command Center — local-first 5-AI workspace with Shared Brain",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}
