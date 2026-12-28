@@ -23,7 +23,7 @@
     .pane.visible { display: flex; }
     .pane-bar { height: 36px; background: #091720; border-bottom: 1px solid #152d3b; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 8px; font-size: 12px; }
     .pane-role { color: #5eead4; font-weight: 600; font-size: 11px; }
-    webview { flex: 1; width: 100%; height: 100%; background: #fff; }
+    .pane-content { flex: 1; display: flex; align-items: center; justify-content: center; background: #0a141c; color: #8aa; font-size: 14px; text-align: center; padding: 20px; }
     aside.brain { width: 340px; background: #08151d; border-left: 1px solid #183242; display: flex; flex-direction: column; overflow: hidden; }
     aside.brain.hidden { display: none; }
     .brain-head { padding: 12px 14px; border-bottom: 1px solid #162e3c; display: flex; justify-content: space-between; align-items: center; }
@@ -50,18 +50,12 @@
   <div class="workspace">
     <div class="panes" id="panesContainer"></div>
     <aside class="brain" id="brainDrawer">
-      <div class="brain-head"><strong style="font-size:13px;">Local Shared Brain</strong><button class="btn" id="openFolderBtn" style="padding:4px 8px;font-size:11px;">Open Folder</button></div>
+      <div class="brain-head"><strong style="font-size:13px;">Shared Brain (Demo)</strong></div>
       <div class="brain-body">
-        <div class="card"><h4>Locked Ledger (Read-Only for AI)</h4><div id="ledgerList"></div></div>
+        <div class="card"><h4>Locked Ledger</h4><div id="ledgerList"></div></div>
         <div class="card">
-          <h4>Promote New Verified Fact</h4>
-          <input class="text-in" id="newFactCat" placeholder="Category (e.g. Pricing, Rules)" />
-          <textarea class="text-in" id="newFactText" rows="2" placeholder="Verified fact from primary source..."></textarea>
-          <button class="btn btn-mint" id="promoteFactBtn" style="width:100%;">Lock to source_of_truth.json</button>
-        </div>
-        <div class="card">
-          <h4>Working Memory Scratchpad</h4>
-          <textarea class="text-in" id="newWmText" rows="2" placeholder="Drop model output or note..."></textarea>
+          <h4>Working Memory</h4>
+          <textarea class="text-in" id="newWmText" rows="2" placeholder="Add a note..."></textarea>
           <button class="btn" id="addWmBtn" style="width:100%;margin-bottom:8px;">Save to Working Memory</button>
           <div id="wmList"></div>
         </div>
@@ -71,13 +65,21 @@
   <div class="toast" id="toast"></div>
   <script>
     const MODELS = [
-      { id: 'gemini',  name: 'Gemini Pro',   role: 'Chief Orchestrator & Multimodal Studio', url: 'https://gemini.google.com/app', partition: 'persist:gemini' },
-      { id: 'claude',  name: 'Claude Pro',   role: 'Quality Gate, Copywriter & Architect',   url: 'https://claude.ai',             partition: 'persist:claude' },
-      { id: 'chatgpt', name: 'ChatGPT Plus', role: 'Business Manager & Data Analyst',        url: 'https://chatgpt.com',           partition: 'persist:chatgpt' },
-      { id: 'grok',    name: 'Grok Ultra',   role: 'Real-Time Trend Scout & FinTwit Radar',  url: 'https://grok.com',              partition: 'persist:grok' },
-      { id: 'muse',    name: 'Muse',         role: 'Automation Engine & Social Distribution', url: 'https://www.google.com',       partition: 'persist:muse' }
+      { id: 'gemini',  name: 'Gemini Pro',   role: 'Chief Orchestrator & Multimodal Studio' },
+      { id: 'claude',  name: 'Claude Pro',   role: 'Quality Gate, Copywriter & Architect' },
+      { id: 'chatgpt', name: 'ChatGPT Plus', role: 'Business Manager & Data Analyst' },
+      { id: 'grok',    name: 'Grok Ultra',   role: 'Real-Time Trend Scout & FinTwit Radar' },
+      { id: 'muse',    name: 'Muse',         role: 'Automation Engine & Social Distribution' }
     ];
-    let activePrimary = 'gemini', activeSecondary = 'claude', splitMode = false, brainData = { ledger: { facts: [] }, workingMemory: [] };
+    let activePrimary = 'gemini', activeSecondary = 'claude', splitMode = false;
+    let brainData = {
+      ledger: { facts: [
+        { id: 'PFM-001', category: 'Brand', fact: 'PropFirmMint universal discount code is MINT; primary URL is propfirmmint.com.' },
+        { id: 'PFM-004', category: 'Channel Cap', fact: 'Active launch distribution capped at 4-5 Tier 1 channels.' },
+        { id: 'PFM-005', category: 'QA Policy', fact: 'Every asset must pass 7-Layer QA; zero [VERIFY] placeholders may ship.' }
+      ]},
+      workingMemory: []
+    };
     function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 2600); }
     function initPanes() {
       const tabs = document.getElementById('modelTabs'), panes = document.getElementById('panesContainer');
@@ -89,7 +91,7 @@
         tabs.appendChild(b);
         const p = document.createElement('div');
         p.className = 'pane'; p.id = 'pane-' + m.id;
-        p.innerHTML = `<div class="pane-bar"><div><strong>${m.name}</strong> · <span class="pane-role">${m.role}</span></div><button class="btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('wv-${m.id}').reload()">Reload</button></div><webview id="wv-${m.id}" src="${m.url}" partition="${m.partition}" allowpopups></webview>`;
+        p.innerHTML = `<div class="pane-bar"><div><strong>${m.name}</strong> · <span class="pane-role">${m.role}</span></div></div><div class="pane-content">Browser preview mode<br><small>Full model seats run in the Electron desktop app</small></div>`;
         panes.appendChild(p);
       });
       updateLayout();
@@ -104,28 +106,20 @@
     }
     document.getElementById('splitBtn').onclick = () => { splitMode = !splitMode; document.getElementById('splitBtn').textContent = `Split View: ${splitMode ? 'ON' : 'OFF'}`; updateLayout(); };
     document.getElementById('toggleBrainBtn').onclick = () => document.getElementById('brainDrawer').classList.toggle('hidden');
-    document.getElementById('openFolderBtn').onclick = () => window.hanuBrain.openFolder();
     document.getElementById('copyContextBtn').onclick = () => {
       const m = MODELS.find(x => x.id === activePrimary);
       const facts = (brainData.ledger.facts || []).map(f => `- [${f.id}] ${f.fact}`).join('\n');
-      navigator.clipboard.writeText(`HANUOS CONTEXT PACK\nSeat: ${m.name} (${m.role})\nRule Zero: Use ONLY verified facts below. Mark missing facts [VERIFY].\n\nLOCKED LEDGER:\n${facts}\n\nTASK:\n`).then(() => toast(`Copied ${m.name} role + Locked Ledger prompt`));
+      navigator.clipboard.writeText(`HANUOS CONTEXT PACK\nSeat: ${m.name} (${m.role})\nRule Zero: Use ONLY verified facts below.\n\nLOCKED LEDGER:\n${facts}\n\nTASK:\n`).then(() => toast(`Copied ${m.name} context`));
     };
-    document.getElementById('promoteFactBtn').onclick = async () => {
-      const cat = document.getElementById('newFactCat').value.trim() || 'General', fact = document.getElementById('newFactText').value.trim();
-      if (!fact) return;
-      const id = 'PFM-' + String((brainData.ledger.facts || []).length + 1).padStart(3, '0');
-      brainData.ledger = await window.hanuBrain.promoteFact({ id, category: cat, fact, checked: new Date().toISOString().slice(0, 10), owner: 'Hanuma' });
-      document.getElementById('newFactCat').value = ''; document.getElementById('newFactText').value = '';
-      renderBrain(); toast(`Locked ${id}`);
-    };
-    document.getElementById('addWmBtn').onclick = async () => {
+    document.getElementById('addWmBtn').onclick = () => {
       const note = document.getElementById('newWmText').value.trim(); if (!note) return;
       const id = 'WM-' + String((brainData.workingMemory || []).length + 101);
-      brainData.workingMemory = await window.hanuBrain.addWorkingMemory({ id, source: 'Hanuma', note, time: new Date().toISOString() });
-      document.getElementById('newWmText').value = ''; renderBrain(); toast(`Saved ${id}`);
+      brainData.workingMemory.unshift({ id, note });
+      document.getElementById('newWmText').value = '';
+      renderBrain(); toast(`Saved ${id}`);
     };
     initPanes();
-    window.hanuBrain.read().then(d => { brainData = d; renderBrain(); });
+    renderBrain();
   </script>
 </body>
 </html>
